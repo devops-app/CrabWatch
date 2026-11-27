@@ -136,6 +136,7 @@
       "postcode": "Poskod",
       "postcodeRequired": "Poskod diperlukan",
       "country": "Negara",
+      "selectCountry": "Pilih negara",
       "consentAccepted": "Saya bersetuju dengan Kebenaran Pengguna",
       "consentPrefix": "Saya bersetuju dengan ",
       "consentSuffix": ".",

@@ -136,6 +136,7 @@
       "postcode": "Postcode",
       "postcodeRequired": "Postcode is required",
       "country": "Country",
+      "selectCountry": "Select country",
       "consentAccepted": "I agree to the User Consent",
       "consentPrefix": "I agree to the ",
       "consentSuffix": ".",

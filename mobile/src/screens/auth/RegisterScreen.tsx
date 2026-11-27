@@ -60,7 +60,7 @@ export function RegisterScreen() {
       addressLine2: '',
       state: '',
       postcode: '',
-      country: 'MY',
+      country: '',
       password: '',
       confirmPassword: '',
     },

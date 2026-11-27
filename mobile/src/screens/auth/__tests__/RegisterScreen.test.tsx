@@ -98,7 +98,7 @@ describe('RegisterScreen', () => {
         undefined,
         'Selangor',
         '40000',
-        'MY',
+        undefined,
         true
       )
     })

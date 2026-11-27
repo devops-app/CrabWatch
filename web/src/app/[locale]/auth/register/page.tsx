@@ -56,7 +56,7 @@ export default function RegisterPage(): React.JSX.Element {
   } = useForm<RegisterForm>({
     defaultValues: {
       phoneCode: '+60',
-      country: 'MY',
+      country: '',
     },
   })
 
@@ -340,6 +340,7 @@ export default function RegisterPage(): React.JSX.Element {
                     }
                   }}
                 >
+                  <option value="">{t('selectCountry')}</option>
                   {COUNTRIES.map((c) => (
                     <option key={c.code} value={c.code}>
                       {c.name}
