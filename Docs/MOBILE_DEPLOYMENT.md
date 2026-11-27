@@ -271,6 +271,34 @@ npx eas-cli build --platform android --profile preview
 
 See `mobile/eas.json` for build profiles (development, preview, production).
 
+### Submit to stores
+
+```powershell
+cd mobile
+
+# Android — internal track (draft), then publish in Play Console
+npx eas-cli submit --platform android --profile production --non-interactive
+
+# Android — production track (draft)
+npx eas-cli submit --platform android --profile prod --non-interactive
+
+# iOS — uploads to App Store Connect (API key stored on EAS servers)
+npx eas-cli submit --platform ios --profile production --non-interactive
+```
+
+Submit profiles in `mobile/eas.json`: `production` (Android internal track / iOS), `prod` (Android production track), `internal`, `alpha`.
+
+### ⚠️ ITMS-90725 — iOS 27 SDK deadline (April 2027)
+
+Build 17 (1.0.3, Nov 2026) was built with the `macos-tahoe-26.5-xcode-26.6` image (iOS 26.5 SDK) and Apple returned the **ITMS-90725 warning**: starting **April 2027**, iOS/iPadOS apps must be built with the **iOS 27 SDK (Xcode 27+)** to be uploaded or submitted.
+
+- The warning does **not** block the current submission — build 17 can be reviewed and released as-is.
+- **Do not** switch the `eas.json` image pin to an Xcode 27 image now: Expo's docs state apps built on Xcode 27 images launch on iOS 27 only unless they use the UIKit scene lifecycle, and the recommended path for SDK 54 is to keep `auto` / `sdk-54` aliases.
+- **Fix (Q1 2027, before the deadline):**
+  1. Upgrade Expo SDK 54 → 57+ (supports Xcode 27 / iOS 27; on SDK 57 enable `ios.enableSceneSupport` in `expo-build-properties` if using Xcode 27 images)
+  2. Rebuild with `image: "auto"` (or the then-current Xcode 27 image, e.g. `macos-tahoe-26.6-xcode-27.2`)
+  3. Re-submit — the warning clears permanently
+
 ---
 
 ## Development Tips
