@@ -1,7 +1,7 @@
 ﻿# CrabWatch — Work Progress Tracker
 
-> **Last Updated**: 2026-10-26
-> **Current Focus**: Production web + API both live on `1.0.3+0021`. Web deploy workflow fixed (Oryx node_modules compression bypass + startup path) and pushed as `f91d272` (v`1.0.3+0022`). Deploy via GitHub Actions workflows `main_crabwatch-api.yml` / `main_crabwatch-web.yml`.
+> **Last Updated**: 2026-12-29
+> **Current Focus**: Web app download badges added (Google Play live; App Store hidden until iOS review completes). Deploy via GitHub Actions workflows `main_crabwatch-api.yml` / `main_crabwatch-web.yml`.
 
 ## Goal
 Build an AI-guided crab observation capture flow with fully dynamic species detection. The AI identifies any crab species in photos, and unknown species are auto-created in the database.
@@ -28,6 +28,13 @@ Build an AI-guided crab observation capture flow with fully dynamic species dete
 - **Confidence thresholds**: AI species classification >90% auto-accept, 70-90% flag for review, <70% ask retake.
 
 ## Progress
+
+### Completed (Web App Download Badges)
+- Completed: Added `web/src/lib/storeLinks.ts` — Play URL defaults to the live listing (`com.dsigncodehub.crabwatch`); App Store URL has no default (iOS under review, App Store Connect app id `6819166470`) and is enabled via `NEXT_PUBLIC_APP_STORE_URL` once approved. Empty env var hides a badge.
+- Completed: Added `web/src/components/StoreBadges.tsx` — accessible Play/App Store badge component (SVG icons, `target="_blank"`, focus ring); renders nothing when no store URL is configured.
+- Completed: Wired badges into landing page hero, public About page (new download section), and dashboard About page; added `downloadApp` i18n keys to `web/messages/en.json` and `ms.json`.
+- Completed: Documented store status and badge gating in `Docs/MOBILE_DEPLOYMENT.md` and `README.md`.
+- Verified: `pnpm --filter @crabwatch/web typecheck` clean; `next build` passes; built bundles contain the Play URL and no App Store URL.
 
 ### Completed (Duplication Analysis — All 7 Issues Resolved)
 - Completed: H1 — Created `shared/src/utils/schemas.ts` with `loginSchemaBase`, `registerSchemaBase`; server and mobile extend with platform-specific fields
@@ -696,6 +703,7 @@ Build an AI-guided crab observation capture flow with fully dynamic species dete
 - **— Mobile legal consolidation**: `TermsScreen` and `PrivacyScreen` merged into `ConsentScreen` with locale-aware content. Both "Terms of Service" and "Privacy Policy" links on registration navigate to the same `Consent` route.
 - **— Mobile nested navigation**: Stack screens (e.g., `AIReview`, `AnalysisLoading`) must navigate to Tab routes via `navigation.navigate('MainTabs', { screen: 'Home' })`, not `navigation.navigate('Home')`. Tab screens can navigate to sibling tabs directly.
 - **Express route ordering**: Specific routes (`/:id/validate`) MUST be registered BEFORE generic routes (`/:id`). Express matches routes sequentially; `/:id` will shadow `/:id/validate`, causing all validate requests to fail with UUID validation error. See `observationRoutes.ts` — `PATCH /:id/validate` comes before `PATCH /:id`.
+- **Store download badges**: Google Play is live; iOS is under review. `web/src/lib/storeLinks.ts` defaults only the Play URL — the App Store badge stays hidden until `NEXT_PUBLIC_APP_STORE_URL` is set after Apple approval. Do not re-add an App Store default URL before then.
 
 ## Critical Context
 - **Stack**: Expo SDK 54, React 19, RN 0.81.5, Zustand, React Navigation 7.x, Express, Prisma, Azure Storage, Azure AI Foundry
@@ -799,6 +807,8 @@ Build an AI-guided crab observation capture flow with fully dynamic species dete
 - `server/src/services/notificationService.ts` — `NotificationPayload` includes `locale`; FCM fallback translated via `serverI18n`
 
 ### Web
+- `web/src/components/StoreBadges.tsx` — Google Play / App Store download badges (App Store hidden until `NEXT_PUBLIC_APP_STORE_URL` is set)
+- `web/src/lib/storeLinks.ts` — Store listing URLs (Play default; App Store opt-in via env var)
 - `web/src/app/dashboard/capture/page.tsx` — Server Component pre-fetching species list
 - `web/src/app/dashboard/capture/client.tsx` — Client component handling camera, upload, AI analysis, review submission
 - `web/src/app/dashboard/researcher/page.tsx` — Server Component fetching pending observations

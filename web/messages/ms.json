@@ -238,6 +238,18 @@
     },
     "footerTagline": "CrabWatch Malaysia - Sains Warga untuk Pemuliharaan Ketam"
   },
+  "downloadApp": {
+    "title": "Muat Turun Aplikasi CrabWatch",
+    "description": "Rakam pemerhatian di mana-mana dengan rakaman foto berpandu, penanda GPS, dan pengenalan spesies AI — terus dari telefon anda.",
+    "googlePlay": {
+      "small": "Dapatkan di",
+      "large": "Google Play"
+    },
+    "appStore": {
+      "small": "Muat turun di",
+      "large": "App Store"
+    }
+  },
   "dashboard": {
     "title": "Papan Pemuka",
     "welcome": "Selamat kembali",

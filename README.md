@@ -107,6 +107,8 @@ pnpm dev:mobile
 - EAS Build for Android/iOS
 - Config: `mobile/eas.json` (development, preview, production profiles)
 - Project ID: `2b6450de-2e8d-4d06-a12e-ef9fc444d7b7`
+- **Google Play: live** — https://play.google.com/store/apps/details?id=com.dsigncodehub.crabwatch
+- **App Store: under review** (App Store Connect app id `6819166470`); the web download badges show Google Play only until iOS is approved — see `Docs/MOBILE_DEPLOYMENT.md`
 
 See `Azure-Deployment-Plan.md` for detailed deployment steps.
 

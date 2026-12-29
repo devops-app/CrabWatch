@@ -238,6 +238,18 @@
     },
     "footerTagline": "CrabWatch Malaysia - Citizen Science for Crab Conservation"
   },
+  "downloadApp": {
+    "title": "Get the CrabWatch App",
+    "description": "Capture observations on the go with guided photo capture, GPS tagging, and AI species identification — right from your phone.",
+    "googlePlay": {
+      "small": "Get it on",
+      "large": "Google Play"
+    },
+    "appStore": {
+      "small": "Download on the",
+      "large": "App Store"
+    }
+  },
   "dashboard": {
     "title": "Dashboard",
     "welcome": "Welcome back",

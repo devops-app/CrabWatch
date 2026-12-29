@@ -1,9 +1,11 @@
 import { Link } from '@/i18n/navigation'
 import { getTranslations } from 'next-intl/server'
 import { TARGET_SPECIES_COUNT, STATES_AND_TERRITORIES_COUNT } from '@crabwatch/shared'
+import StoreBadges from '@/components/StoreBadges'
 
 export default async function AboutPage(): Promise<React.JSX.Element> {
   const t = await getTranslations('publicAbout')
+  const tDownload = await getTranslations('downloadApp')
 
   const features = [
     {
@@ -107,6 +109,14 @@ export default async function AboutPage(): Promise<React.JSX.Element> {
               {t('cta.signIn')}
             </Link>
           </div>
+        </div>
+      </section>
+
+      <section className="py-20 bg-ocean-900 text-white">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <h2 className="text-3xl font-bold mb-4">{tDownload('title')}</h2>
+          <p className="text-lg text-ocean-100 mb-8">{tDownload('description')}</p>
+          <StoreBadges />
         </div>
       </section>
 

@@ -1,8 +1,10 @@
 import { getTranslations } from 'next-intl/server'
 import pkg from '../../../../../package.json'
+import StoreBadges from '@/components/StoreBadges'
 
 export default async function AboutPage(): Promise<React.JSX.Element> {
   const t = await getTranslations('about')
+  const tDownload = await getTranslations('downloadApp')
 
   return (
     <div className="max-w-3xl mx-auto">
@@ -24,6 +26,12 @@ export default async function AboutPage(): Promise<React.JSX.Element> {
           <span className="text-2xl">🛠️</span>
           <span className="text-gray-800 font-medium text-lg">{t('madeByCredit')}</span>
         </div>
+      </div>
+
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+        <h2 className="text-lg font-semibold text-ocean-900 mb-3">{tDownload('title')}</h2>
+        <p className="text-gray-600 leading-relaxed mb-4">{tDownload('description')}</p>
+        <StoreBadges layout="column" className="items-start" />
       </div>
 
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">

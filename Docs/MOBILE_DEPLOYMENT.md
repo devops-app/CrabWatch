@@ -288,6 +288,19 @@ npx eas-cli submit --platform ios --profile production --non-interactive
 
 Submit profiles in `mobile/eas.json`: `production` (Android internal track / iOS), `prod` (Android production track), `internal`, `alpha`.
 
+### Store status (as of 2026-12-29)
+
+- **Google Play: LIVE** — production track, package `com.dsigncodehub.crabwatch`
+  - Listing: https://play.google.com/store/apps/details?id=com.dsigncodehub.crabwatch
+- **App Store: UNDER REVIEW** — App Store Connect app id `6819166470` (build 17, 1.0.3). Do not link the App Store listing publicly until Apple approves it.
+
+### Web download badges
+
+The web app shows store download badges on the landing page hero, the public About page, and the dashboard About page (`web/src/components/StoreBadges.tsx`, URLs in `web/src/lib/storeLinks.ts`).
+
+- Google Play badge is shown by default (live listing).
+- The App Store badge is **hidden until iOS is approved**. To enable it, set `NEXT_PUBLIC_APP_STORE_URL=https://apps.apple.com/app/id6819166470` in the web app settings and redeploy — no code change needed. Set either `NEXT_PUBLIC_GOOGLE_PLAY_URL` / `NEXT_PUBLIC_APP_STORE_URL` to an empty string to hide that badge.
+
 ### ⚠️ ITMS-90725 — iOS 27 SDK deadline (April 2027)
 
 Build 17 (1.0.3, Nov 2026) was built with the `macos-tahoe-26.5-xcode-26.6` image (iOS 26.5 SDK) and Apple returned the **ITMS-90725 warning**: starting **April 2027**, iOS/iPadOS apps must be built with the **iOS 27 SDK (Xcode 27+)** to be uploaded or submitted.

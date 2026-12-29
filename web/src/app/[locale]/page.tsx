@@ -1,8 +1,10 @@
 import { Link } from '@/i18n/navigation'
 import { useTranslations } from 'next-intl'
+import StoreBadges from '@/components/StoreBadges'
 
 export default function Home(): React.JSX.Element {
   const t = useTranslations('home')
+  const tDownload = useTranslations('downloadApp')
 
   return (
     <div className="min-h-screen">
@@ -40,6 +42,10 @@ export default function Home(): React.JSX.Element {
               <Link href="/public/about" className="btn-secondary text-lg px-8 py-3">
                 {t('learnMore')}
               </Link>
+            </div>
+            <div className="mt-10">
+              <p className="text-sm font-medium text-gray-500 mb-3">{tDownload('title')}</p>
+              <StoreBadges />
             </div>
           </div>
         </section>
