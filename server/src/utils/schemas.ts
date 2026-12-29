@@ -4,9 +4,7 @@ import { registerSchemaBase, loginSchemaBase } from '@crabwatch/shared'
 export const loginSchema = loginSchemaBase
 
 export const registerSchema = registerSchemaBase.extend({
-  consentAccepted: z.literal(true, {
-    errorMap: () => ({ message: 'You must accept the consent terms to register' }),
-  }),
+  consentAccepted: z.literal(true, 'You must accept the consent terms to register'),
 })
 
 export const updateUserSchema = z.object({

@@ -22,7 +22,7 @@ describe('validators', () => {
       })
       expect(result.success).toBe(false)
       if (!result.success) {
-        expect(result.error.issues[0].message).toBe('Invalid email')
+        expect(result.error.issues[0].message).toBe('Invalid email address')
       }
     })
 

@@ -1,6 +1,6 @@
 import { validate } from '../../middleware/validation'
 import { Request, Response, NextFunction } from 'express'
-import { ZodSchema } from 'zod'
+import { ZodType } from 'zod'
 
 describe('Validation Middleware', () => {
   let req: Partial<Request>
@@ -20,7 +20,7 @@ describe('Validation Middleware', () => {
     const mockSchema = {
       safeParse: jest.fn().mockReturnValue({ success: true }),
     }
-    const middleware = validate(mockSchema as unknown as ZodSchema<unknown>)
+    const middleware = validate(mockSchema as unknown as ZodType)
     middleware(req as Request, res as Response, next)
 
     expect(mockSchema.safeParse).toHaveBeenCalledWith(req.body)
@@ -33,14 +33,14 @@ describe('Validation Middleware', () => {
       safeParse: jest.fn().mockReturnValue({
         success: false,
         error: {
-          errors: [
+          issues: [
             { path: ['email'], message: 'Invalid email' },
             { path: ['nested', 'field'], message: 'Required' },
           ],
         },
       }),
     }
-    const middleware = validate(mockSchema as unknown as ZodSchema<unknown>)
+    const middleware = validate(mockSchema as unknown as ZodType)
     middleware(req as Request, res as Response, next)
 
     expect(res.status).toHaveBeenCalledWith(400)
@@ -59,10 +59,10 @@ describe('Validation Middleware', () => {
     const mockSchema = {
       safeParse: jest.fn().mockReturnValue({
         success: false,
-        error: { errors: [] },
+        error: { issues: [] },
       }),
     }
-    const middleware = validate(mockSchema as unknown as ZodSchema<unknown>)
+    const middleware = validate(mockSchema as unknown as ZodType)
     middleware(req as Request, res as Response, next)
 
     expect(res.status).toHaveBeenCalledWith(400)

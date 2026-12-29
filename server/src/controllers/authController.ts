@@ -146,7 +146,12 @@ export const verifyToken = asyncHandler(async (req: AuthRequest, res: Response) 
 export const requestPasswordReset = asyncHandler(async (req: AuthRequest, res: Response) => {
   const parsed = requestPasswordResetSchema.safeParse(req.body)
   if (!parsed.success) {
-    res.status(400).json({ success: false, error: parsed.error.flatten().fieldErrors })
+    const fieldErrors: Record<string, string[]> = {}
+    for (const issue of parsed.error.issues) {
+      const field = issue.path.join('.') || '_root'
+      ;(fieldErrors[field] ??= []).push(issue.message)
+    }
+    res.status(400).json({ success: false, error: fieldErrors })
     return
   }
 
@@ -203,7 +208,12 @@ export const requestPasswordReset = asyncHandler(async (req: AuthRequest, res: R
 export const resetPassword = asyncHandler(async (req: AuthRequest, res: Response) => {
   const parsed = resetPasswordSchema.safeParse(req.body)
   if (!parsed.success) {
-    res.status(400).json({ success: false, error: parsed.error.flatten().fieldErrors })
+    const fieldErrors: Record<string, string[]> = {}
+    for (const issue of parsed.error.issues) {
+      const field = issue.path.join('.') || '_root'
+      ;(fieldErrors[field] ??= []).push(issue.message)
+    }
+    res.status(400).json({ success: false, error: fieldErrors })
     return
   }
 
