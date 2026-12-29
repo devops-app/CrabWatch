@@ -10,9 +10,7 @@ export const loginSchema = loginSchemaBase
 export const registerSchema = registerSchemaBase
   .extend({
     confirmPassword: z.string().min(1, 'Please confirm your password'),
-    consentAccepted: z.literal(true, {
-      errorMap: () => ({ message: 'You must accept the consent terms to register' }),
-    }),
+    consentAccepted: z.literal(true, 'You must accept the consent terms to register'),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: 'Passwords do not match',
@@ -30,12 +28,8 @@ export const observationSchema = z.object({
     .max(5000, 'Maximum body weight is 5000 g')
     .refine(hasAtMostTwoDecimals, 'Body weight supports up to 2 decimal places')
     .optional(),
-  gender: z.enum(['male', 'female', 'unknown'], {
-    errorMap: () => ({ message: 'Please select the gender' }),
-  }),
-  maturationStatus: z.enum(['mature', 'immature', 'unknown'], {
-    errorMap: () => ({ message: 'Please select maturation status' }),
-  }),
+  gender: z.enum(['male', 'female', 'unknown'], 'Please select the gender'),
+  maturationStatus: z.enum(['mature', 'immature', 'unknown'], 'Please select maturation status'),
   lat: z.number().min(-90).max(90),
   lng: z.number().min(-180).max(180),
   locationMethod: z.enum(['gps', 'manual']),
