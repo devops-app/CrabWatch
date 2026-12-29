@@ -604,10 +604,9 @@ Build an AI-guided crab observation capture flow with fully dynamic species dete
 - Completed: Fixed 7 alerts on branch `fix/code-scanning-alerts` (commit `aa05770`, v`1.0.3+0046`): SSRF — both guarded image fetches now go through new `server/src/utils/safeFetch.ts` (`fetchSafeImageBuffer`: redirects disabled, image-only content type, 20 MB cap) on top of `isSafeImageUrl`; CSRF — new `server/src/middleware/csrf.ts` requires cookie-authenticated state changes to carry an `Origin`/`Referer` matching `corsOrigins`/`frontendUrl` (Bearer requests unaffected); ReDoS — `sanitizeInput` rewritten as a linear scan, `markdown.ts` list-item indent bounded to 8 spaces; loop-bound — `copyAnalysisBlobsToObservation` uses `for...of` with explicit index; audit script `checkPhotoPaths.ts` now parses URLs via `classifyPhoto` instead of substring checks
 - Completed: Dismissed 8 false positives via GitHub API (test-only CORS/CSRF app, React-escaped profile rendering, benign `listObservations` query params, strict production helmet config, `sanitizeInput` defense-in-depth)
 - Verified: `pnpm typecheck` clean; server tests 164/164 (20 new: csrf, sanitize, safeFetch)
-- Pending: open PR for `fix/code-scanning-alerts` and merge — the 7 fixed alerts auto-close on merge
+- Completed: PR #21 merged (`b2bfac0`), branch deleted. CodeQL re-scan auto-closed 4 alerts and relocated 2 mitigated ones (#24 CSRF, #25 SSRF) — dismissed as `mitigated`. The markdown ReDoS (#23) persisted because `\s+` + `(.*)` still backtracked quadratically; fixed in PR #22 (`8b3ea0b`) by using a single literal space separator, with new `parseMarkdown` tests (shared 21/21). Final state: **0 open code scanning alerts** (verified via API after re-scan)
 
 ## Next Steps
-- Open PR for `fix/code-scanning-alerts` and merge (closes the 7 remaining code scanning alerts)
 - Fix Android Play Console submit failure ("Precondition check failed" ×5 at "Updating track 'production'")
 - Validate — Mobile staging build with `warn`/`soft_block`/`hard_block` quality gate configs
 - Test researcher observation approval/rejection flow end-to-end on — Mobile
