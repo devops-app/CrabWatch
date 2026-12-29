@@ -1,7 +1,7 @@
 ﻿# CrabWatch — Work Progress Tracker
 
 > **Last Updated**: 2026-12-29
-> **Current Focus**: Web app download badges added (Google Play live; App Store hidden until iOS review completes). Deploy via GitHub Actions workflows `main_crabwatch-api.yml` / `main_crabwatch-web.yml`.
+> **Current Focus**: Code scanning triage complete — 7 alerts fixed on `fix/code-scanning-alerts` (awaiting PR/merge), 8 dismissed as false positives. Web app download badges added (Google Play live; App Store hidden until iOS review completes). Deploy via GitHub Actions workflows `main_crabwatch-api.yml` / `main_crabwatch-web.yml`.
 
 ## Goal
 Build an AI-guided crab observation capture flow with fully dynamic species detection. The AI identifies any crab species in photos, and unknown species are auto-created in the database.
@@ -600,7 +600,14 @@ Build an AI-guided crab observation capture flow with fully dynamic species dete
 - Note: Kudu VFS `PUT` returned 201 but did not persist the file to `wwwroot` — use single Kudu commands or a real deployment for multi-step ops.
 - Note: the crabwatch-web publishing password was printed to terminal output once during diagnosis — consider rotating it.
 
+### Completed (Code Scanning Alerts — 15 Triaged)
+- Completed: Fixed 7 alerts on branch `fix/code-scanning-alerts` (commit `aa05770`, v`1.0.3+0046`): SSRF — both guarded image fetches now go through new `server/src/utils/safeFetch.ts` (`fetchSafeImageBuffer`: redirects disabled, image-only content type, 20 MB cap) on top of `isSafeImageUrl`; CSRF — new `server/src/middleware/csrf.ts` requires cookie-authenticated state changes to carry an `Origin`/`Referer` matching `corsOrigins`/`frontendUrl` (Bearer requests unaffected); ReDoS — `sanitizeInput` rewritten as a linear scan, `markdown.ts` list-item indent bounded to 8 spaces; loop-bound — `copyAnalysisBlobsToObservation` uses `for...of` with explicit index; audit script `checkPhotoPaths.ts` now parses URLs via `classifyPhoto` instead of substring checks
+- Completed: Dismissed 8 false positives via GitHub API (test-only CORS/CSRF app, React-escaped profile rendering, benign `listObservations` query params, strict production helmet config, `sanitizeInput` defense-in-depth)
+- Verified: `pnpm typecheck` clean; server tests 164/164 (20 new: csrf, sanitize, safeFetch)
+- Pending: open PR for `fix/code-scanning-alerts` and merge — the 7 fixed alerts auto-close on merge
+
 ## Next Steps
+- Open PR for `fix/code-scanning-alerts` and merge (closes the 7 remaining code scanning alerts)
 - Fix Android Play Console submit failure ("Precondition check failed" ×5 at "Updating track 'production'")
 - Validate — Mobile staging build with `warn`/`soft_block`/`hard_block` quality gate configs
 - Test researcher observation approval/rejection flow end-to-end on — Mobile
