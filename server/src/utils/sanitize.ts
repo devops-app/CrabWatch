@@ -2,7 +2,23 @@ import path from 'path'
 
 export function sanitizeInput(input: string, maxLength: number = 1000): string {
   if (!input) return ''
-  const stripped = input.replace(/<[^>]*>/g, '').replace(/\0/g, '')
+  // Linear scan instead of /<[^>]*>/g: an unterminated '<' makes the regex
+  // backtrack over the whole string (polynomial ReDoS). Drop everything
+  // from '<' to the next '>' (or end of input) and strip NUL bytes.
+  let stripped = ''
+  let inTag = false
+  for (const ch of input) {
+    if (ch === '\0') continue
+    if (inTag) {
+      if (ch === '>') inTag = false
+      continue
+    }
+    if (ch === '<') {
+      inTag = true
+      continue
+    }
+    stripped += ch
+  }
   return stripped.slice(0, maxLength).trim()
 }
 

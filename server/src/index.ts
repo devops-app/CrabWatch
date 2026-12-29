@@ -35,6 +35,7 @@ import { errorHandler, notFoundHandler } from './middleware/error'
 import { docsAuthMiddleware } from './middleware/docsAuth'
 import { performanceMiddleware, getPerformanceMetrics } from './middleware/performance'
 import { requestIdMiddleware } from './middleware/requestId'
+import { csrfProtection } from './middleware/csrf'
 import { requestLogger } from './middleware/requestLogger'
 import authRoutes from './routes/authRoutes'
 import userRoutes from './routes/userRoutes'
@@ -98,6 +99,7 @@ app.use(
 )
 app.use(express.json({ limit: '1mb' }))
 app.use(cookieParser())
+app.use(csrfProtection)
 app.use(performanceMiddleware)
 
 const stripPort = (ip: string | undefined) => (ip || '127.0.0.1').replace(/:\d+$/, '')

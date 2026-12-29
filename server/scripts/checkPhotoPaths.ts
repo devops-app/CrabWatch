@@ -5,6 +5,22 @@ import { createContainer, getPrisma } from '../src/services/container'
 import admin from '../src/config/firebase'
 import { getBlobService } from '../src/services/upload'
 
+type PhotoKind = 'analysis' | 'observation' | 'example' | 'placeholder' | 'other'
+
+function classifyPhoto(photo: string): PhotoKind {
+  if (photo.startsWith('placeholder://')) return 'placeholder'
+  try {
+    const url = new URL(photo)
+    if (url.hostname === 'example.com') return 'example'
+    const segments = url.pathname.split('/').filter(Boolean)
+    if (segments.includes('analysis')) return 'analysis'
+    if (segments.includes('observations')) return 'observation'
+  } catch {
+    // Not a parseable URL — fall through to 'other'.
+  }
+  return 'other'
+}
+
 async function main() {
   process.env.NODE_ENV = 'production'
   createContainer(prisma, config, admin, getBlobService)
@@ -34,10 +50,10 @@ async function main() {
     const photos = obs.photos as string[]
     if (!photos || !Array.isArray(photos)) continue
 
-    const hasAnalysis = photos.some((p: string) => p.includes('/analysis/'))
-    const hasObservation = photos.some((p: string) => p.includes('/observations/'))
-    const hasExample = photos.some((p: string) => p.includes('example.com'))
-    const hasPlaceholder = photos.some((p: string) => p.includes('placeholder://'))
+    const hasAnalysis = photos.some((p: string) => classifyPhoto(p) === 'analysis')
+    const hasObservation = photos.some((p: string) => classifyPhoto(p) === 'observation')
+    const hasExample = photos.some((p: string) => classifyPhoto(p) === 'example')
+    const hasPlaceholder = photos.some((p: string) => classifyPhoto(p) === 'placeholder')
 
     if (hasAnalysis) analysisPathCount++
     if (hasObservation) observationPathCount++
@@ -66,10 +82,11 @@ async function main() {
       console.log(`  Created: ${obs.createdAt.toISOString().slice(0, 19)}`)
       console.log(`  Photos:`)
       for (const photo of photos) {
-        const type = photo.includes('/analysis/') ? '[ANALYSIS]' :
-                     photo.includes('/observations/') ? '[OBSERVATION]' :
-                     photo.includes('example.com') ? '[EXAMPLE]' :
-                     photo.includes('placeholder') ? '[MISSING]' : '[OTHER]'
+        const kind = classifyPhoto(photo)
+        const type = kind === 'analysis' ? '[ANALYSIS]' :
+                     kind === 'observation' ? '[OBSERVATION]' :
+                     kind === 'example' ? '[EXAMPLE]' :
+                     kind === 'placeholder' ? '[MISSING]' : '[OTHER]'
         console.log(`    ${type} ${photo.split('?')[0].slice(0, 120)}`)
       }
     }

@@ -2,7 +2,7 @@
 // generation, best-effort cleanup, and copying analysis blobs into the
 // permanent observation folder.
 import { randomUUID } from 'crypto'
-import { isSafeImageUrl } from '../../utils/urlValidation'
+import { fetchSafeImageBuffer } from '../../utils/safeFetch'
 import { BlobSASPermissions, BlockBlobClient } from '@azure/storage-blob'
 import { getBlobService } from '../upload'
 import { buildAnalysisBlobPath } from '../../utils/blobPath'
@@ -27,29 +27,14 @@ export async function toDataUrl(imageUrl: string): Promise<string> {
   if (imageUrl.startsWith('data:')) {
     return imageUrl
   }
-  if (!isSafeImageUrl(imageUrl)) {
-    throw new Error(`Blocked unsafe image URL: ${imageUrl.slice(0, 100)}`)
-  }
-
-  const controller = new AbortController()
-  const timeoutId = setTimeout(() => controller.abort(), 12000)
-
   try {
-    const response = await fetch(imageUrl, { signal: controller.signal })
-    if (!response.ok) {
-      throw new Error(`Failed to fetch image: ${response.status}`)
-    }
-
-    const contentType = response.headers.get('content-type') || 'image/jpeg'
-    const buffer = Buffer.from(await response.arrayBuffer())
+    const { buffer, contentType } = await fetchSafeImageBuffer(imageUrl)
     return `data:${contentType};base64,${buffer.toString('base64')}`
   } catch (error: unknown) {
-    if (error instanceof Error && error.name === 'AbortError') {
+    if (error instanceof Error && error.message === 'Image fetch timed out') {
       throw new Error('Analysis image fetch timed out')
     }
     throw error
-  } finally {
-    clearTimeout(timeoutId)
   }
 }
 
@@ -192,8 +177,8 @@ export async function copyAnalysisBlobsToObservation(
   const failures: BlobCopyFailure[] = []
   const copiedDestBlobs: string[] = []
 
-  for (let i = 0; i < blobUrls.length; i++) {
-    const url = blobUrls[i]
+  let i = 0
+  for (const url of blobUrls) {
     try {
       const sourceBlobName = extractBlobName(url, containerName)
       if (!sourceBlobName) {
@@ -238,6 +223,7 @@ export async function copyAnalysisBlobsToObservation(
       )
       failures.push({ sourceUrl: url, error: errorMessage })
     }
+    i++
   }
 
   return { observationUrls, cleanedUpUrls, failures, copiedDestBlobs }

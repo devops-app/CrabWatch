@@ -1,5 +1,5 @@
 import sharp from 'sharp'
-import { isSafeImageUrl } from './urlValidation'
+import { fetchSafeImageBuffer } from './safeFetch'
 import {
   calculateLaplacianVariance,
   classifyBlurScore,
@@ -308,26 +308,14 @@ function evaluateBrightness(brightness: number): 'fail' | 'warn' | 'pass' {
 }
 
 async function fetchImageBuffer(imageUrl: string): Promise<Buffer> {
-  if (!isSafeImageUrl(imageUrl)) {
-    throw new Error(`Blocked unsafe image URL: ${imageUrl.slice(0, 100)}`)
-  }
-  const controller = new AbortController()
-  const timeoutId = setTimeout(() => controller.abort(), 12000)
-
   try {
-    const response = await fetch(imageUrl, { signal: controller.signal })
-    if (!response.ok) {
-      throw new Error(`Failed to fetch image: ${response.status}`)
-    }
-    const arrayBuffer = await response.arrayBuffer()
-    return Buffer.from(arrayBuffer)
+    const { buffer } = await fetchSafeImageBuffer(imageUrl)
+    return buffer
   } catch (error: unknown) {
-    if (error instanceof Error && error.name === 'AbortError') {
+    if (error instanceof Error && error.message === 'Image fetch timed out') {
       throw new Error('Server quality check image fetch timed out')
     }
     throw error
-  } finally {
-    clearTimeout(timeoutId)
   }
 }
 
