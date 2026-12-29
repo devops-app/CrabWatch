@@ -22,9 +22,9 @@ export type Block =
   | { type: 'ul'; items: { text: string; depth: 0 | 1 }[] };
 
 const HR_RE = /^(-{3,}|\*{3,}|_{3,})$/;
-// Bounded indent (max 8 spaces) so a long run of whitespace cannot
-// backtrack against the marker group (polynomial ReDoS).
-const LIST_ITEM_RE = /^( {0,8})([-*])\s+(.*)$/;
+// Bounded indent (max 8 spaces) and a single-space separator: `\s+` plus
+// `(.*)` would backtrack quadratically on whitespace-only lines (ReDoS).
+const LIST_ITEM_RE = /^( {0,8})([-*]) (.*)$/;
 
 export function parseMarkdown(md: string): Block[] {
   const blocks: Block[] = [];
